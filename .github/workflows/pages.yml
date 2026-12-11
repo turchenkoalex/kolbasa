@@ -62,7 +62,17 @@ jobs:
         run: python3 .github/scripts/changelog-to-site.py CHANGELOG.md site/changelog.html
 
       - name: Setup Pages
+        id: pages
         uses: actions/configure-pages@v6
+
+      # Link previews need an absolute og:image, and the address of the site differs between the repository and a fork
+      - name: Make the preview image address absolute
+        env:
+          BASE_URL: ${{ steps.pages.outputs.base_url }}
+        run: |
+          test -n "$BASE_URL"
+          sed -i "s|<meta property=\"og:image\" content=\"og.png\">|<meta property=\"og:image\" content=\"${BASE_URL}/og.png\">|" site/index.html
+          grep -q "<meta property=\"og:image\" content=\"${BASE_URL}/og.png\">" site/index.html
 
       - name: Upload the page
         uses: actions/upload-pages-artifact@v5
